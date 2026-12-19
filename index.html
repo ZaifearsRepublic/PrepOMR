@@ -6,9 +6,9 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
     />
-    <meta name="theme-color" content="#12A594" />
-    <meta name="msapplication-TileColor" content="#F2F2F7" />
-    <title>LazyOMR</title>
+    <meta name="theme-color" content="#3B6E24" />
+    <meta name="msapplication-TileColor" content="#F6F8F4" />
+    <title>PrepAcademy OMR</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -52,7 +52,7 @@
           <div class="dot br"></div>
           <div class="dot bl"></div>
         </div>
-        <div class="splash-word">LazyOMR</div>
+        <div class="splash-word">PrepAcademy OMR</div>
       </div>
     </div>
 
@@ -62,8 +62,17 @@
       <!-- ============ HOME ============ -->
       <section class="screen active" id="screen-home">
         <div class="navbar row">
-          <img class="app-icon" src="/icons/icon-192.png" alt="" />
-          <h1>LazyOMR</h1>
+          <img
+            class="brand-nav-logo logo-light"
+            src="/icons/prepacademy-logo.png"
+            alt="PrepAcademy"
+          />
+          <img
+            class="brand-nav-logo logo-dark"
+            src="/icons/prepacademy-logo-dark.png"
+            alt="PrepAcademy"
+          />
+          <h1 class="sr-only">PrepAcademy OMR</h1>
           <div class="spacer"></div>
           <button
             class="icon-btn install-btn"
@@ -240,9 +249,14 @@
         </main>
 
         <div class="credit-bar" id="creditBar">
-          <span id="versionLabel">v1.0.1</span> · Made with
-          <span style="color: var(--sem-incorrect)">♥</span> by Dilshan-H ·
-          <b>About</b>
+          <span id="versionLabel">v2.4.0</span> · PrepAcademy OMR · Built on
+          <a
+            href="https://github.com/Dilshan-H/LazyOMR"
+            target="_blank"
+            rel="noopener"
+            >LazyOMR</a
+          >
+          (MIT) by Dilshan-H · <b>About</b>
         </div>
       </section>
 
@@ -275,24 +289,53 @@
           <!-- Step 1: exam info -->
           <div class="wizard-step" data-step="1">
             <div class="section-title" style="margin-top: 0">Exam details</div>
+            <div class="card settings-card" style="padding: 14px; margin-bottom: 16px">
+              <div class="row" style="justify-content: space-between; gap: 8px; margin-bottom: 8px">
+                <span class="field-label" style="margin: 0">Import from PrepAcademy Quizzes</span>
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  id="wizFetchQuizzesBtn"
+                  style="padding: 4px 8px; font-size: 13px"
+                >
+                  Load quizzes
+                </button>
+              </div>
+              <select
+                id="wizAcademyQuizSelect"
+                class="field"
+                aria-label="Select PrepAcademy quiz"
+                style="margin-bottom: 8px"
+              >
+                <option value="">Tap "Load quizzes" to fetch from PrepAcademy…</option>
+              </select>
+              <button
+                type="button"
+                class="btn btn-secondary btn-block"
+                id="wizImportQuizBtn"
+                disabled
+                style="padding: 10px 14px; font-size: 14px"
+              >
+                Import answer key automatically
+              </button>
+              <div class="field-hint" id="wizAcademyHint" style="margin-top: 6px">
+                Configure your PrepAcademy server URL &amp; Sync Key once in Settings.
+              </div>
+            </div>
             <div class="field-group">
-              <label class="field-label" for="examTitle">Exam title</label>
+              <label class="field-label" for="examTitle">Exam label (optional)</label>
               <input
                 type="text"
                 id="examTitle"
-                placeholder="e.g. Mid-term — Grade 10 Physics"
+                placeholder="e.g. Mock Test 1 (for History)"
               />
             </div>
             <div class="field-group">
               <label class="field-label" for="examDate">Date</label>
               <input type="date" id="examDate" />
             </div>
-            <div class="field-group">
-              <label class="field-label" for="examNumQ"
-                >Number of questions</label
-              >
-              <input type="number" id="examNumQ" min="1" max="50" value="50" />
-              <div class="field-hint">Max 50 per sheet.</div>
+            <div class="field-hint" style="margin-bottom: 12px">
+              Fixed PrepAcademy 40-question universal OMR sheet.
             </div>
             <div class="wizard-actions">
               <button class="btn btn-primary" id="wizToStep2">
@@ -304,9 +347,14 @@
           <!-- Step 2: answer key -->
           <div class="wizard-step" data-step="2">
             <div class="section-title" style="margin-top: 0">Answer key</div>
+            <div
+              id="wizEditWarning"
+              class="field-hint hint-warn"
+              style="display: none; margin-bottom: 10px"
+            ></div>
             <p class="field-hint" style="margin-bottom: 10px">
               Set the correct option for each question. You can leave some blank
-              and fill them in later from Settings.
+              and fill them in later from History.
             </p>
             <div class="answer-key-grid" id="wizAnswerGrid"></div>
             <div class="wizard-actions">
@@ -380,7 +428,7 @@
                 />
               </svg>
             </div>
-            <h3>No exams yet</h3>
+            <h2>No exams yet</h2>
             <p>
               Create an exam first, then come back here to scan sheets for it.
             </p>
@@ -427,7 +475,8 @@
                 <tr>
                   <th>#</th>
                   <th>Name</th>
-                  <th>Index</th>
+                  <th>ID</th>
+                  <th>Course</th>
                   <th>Score</th>
                   <th></th>
                 </tr>
@@ -467,7 +516,7 @@
                 <path d="M20 6L9 17l-5-5" />
               </svg>
             </div>
-            <h3 id="afterSaveTitle">Saved</h3>
+            <h2 id="afterSaveTitle">Saved</h2>
             <p id="afterSaveSub"></p>
           </div>
           <div class="wizard-actions" style="padding: 0 4px">
@@ -520,7 +569,7 @@
                 <path d="M12 7v5l3 3" />
               </svg>
             </div>
-            <h3>No exams yet</h3>
+            <h2>No exams yet</h2>
             <p>
               Create one from the home screen and it'll show up here with its
               date, question count, and results.
@@ -550,17 +599,40 @@
         </div>
         <main class="content">
           <div class="settings-group">
-            <div class="group-title">Institute</div>
+            <div class="group-title">PrepAcademy Quiz Sync</div>
             <div class="card settings-card">
               <div class="settings-item">
-                <label class="inline-label field-label" for="setInstitute"
-                  >Institute name</label
+                <label class="field-label" for="setAcademyUrl"
+                  >Academy Server URL</label
                 >
                 <input
-                  type="text"
-                  id="setInstitute"
-                  placeholder="Shown on every printed sheet"
+                  type="url"
+                  id="setAcademyUrl"
+                  placeholder="e.g. https://academy.prepacademy.com"
                 />
+              </div>
+              <div class="settings-item">
+                <label class="field-label" for="setAcademyKey"
+                  >OMR Sync Key</label
+                >
+                <input
+                  type="password"
+                  id="setAcademyKey"
+                  placeholder="Paste key from PrepAcademy Admin (/api/admin/omr-key)"
+                />
+                <div class="field-hint" id="academyConnStatus">
+                  Used to fetch quiz answer keys automatically without manual entry.
+                </div>
+              </div>
+              <div class="settings-item">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-block"
+                  id="testAcademyConnBtn"
+                  style="padding: 10px 14px; font-size: 14px"
+                >
+                  Test PrepAcademy connection
+                </button>
               </div>
             </div>
           </div>
@@ -571,36 +643,36 @@
               <div class="settings-item">
                 <div class="row">
                   <label class="inline-label" for="setDarkThreshold"
-                    >Darkness threshold</label
+                    >Mark fill threshold (%)</label
                   >
                   <input
                     type="number"
                     id="setDarkThreshold"
-                    min="0"
-                    max="255"
+                    min="18"
+                    max="85"
                   />
                 </div>
                 <div class="field-hint">
-                  A bubble darker than this (0-255) counts as plausibly marked.
-                  Lower it if faint pencil marks are being missed; raise it if
-                  smudges are being read as marks.
+                  Minimum local darkness (18–85%) relative to each sheet's paper
+                  and corner markers. Lower it for light pencil marks; raise it
+                  for noisy erasures.
                 </div>
               </div>
               <div class="settings-item">
                 <div class="row">
                   <label class="inline-label" for="setSeparationMin"
-                    >Confidence gap</label
+                    >Confidence gap (%)</label
                   >
                   <input
                     type="number"
                     id="setSeparationMin"
-                    min="0"
-                    max="100"
+                    min="4"
+                    max="50"
                   />
                 </div>
                 <div class="field-hint">
-                  How much darker the marked bubble must be than the runner-up
-                  to count as confident, rather than flagged for manual review.
+                  Minimum gap (4–50%) over the second-darkest bubble to auto-grade.
+                  Overwritten or double-marked bubbles are always flagged to check.
                 </div>
               </div>
             </div>
@@ -614,7 +686,31 @@
           </div>
 
           <div class="settings-group">
-            <div class="group-title">Data</div>
+            <div class="group-title">Data &amp; Backup</div>
+            <div class="card settings-card" style="margin-bottom: 12px">
+              <div class="settings-item row" style="gap: 10px">
+                <button
+                  class="btn btn-secondary"
+                  id="exportBackupBtn"
+                  style="flex: 1"
+                >
+                  Export JSON
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  id="importBackupBtn"
+                  style="flex: 1"
+                >
+                  Import JSON
+                </button>
+                <input
+                  type="file"
+                  id="importBackupInput"
+                  accept="application/json,.json"
+                  style="display: none"
+                />
+              </div>
+            </div>
             <div class="card danger-zone">
               <div class="danger-row" id="clearDataBtn">
                 <svg
@@ -645,11 +741,11 @@
       <div class="sheet-grabber"></div>
       <div class="sheet-body">
         <div class="about-header">
-          <img src="/icons/icon-192.png" alt="" />
-          <h2>LazyOMR</h2>
+          <img src="/favicon.svg" alt="PrepAcademy OMR" />
+          <h2>PrepAcademy OMR</h2>
           <p>
-            Simple, fast, and private. Open-source PWA, on-device bubble-sheet
-            scanner.
+            Photocopy-proof on-device OMR scanner for PrepAcademy, built on
+            <strong>LazyOMR</strong> (MIT License) by Dilshan-H.
           </p>
         </div>
         <div class="pill-list" id="aboutPills">
@@ -910,6 +1006,12 @@
     <!-- ============ CAMERA (full-screen) ============ -->
     <div class="camera-overlay" id="cameraOverlay">
       <video id="video" autoplay playsinline muted></video>
+      <div class="camera-guides" aria-hidden="true">
+        <div class="guide-corner tl" id="guideTL"></div>
+        <div class="guide-corner tr" id="guideTR"></div>
+        <div class="guide-corner br" id="guideBR"></div>
+        <div class="guide-corner bl" id="guideBL"></div>
+      </div>
       <div class="camera-top-bar">
         <button class="icon-btn on-dark" id="cameraCloseBtn" aria-label="Close">
           <svg
@@ -1000,7 +1102,11 @@
         </svg>
       </button>
       <div class="zoom-viewport" id="zoomViewport">
-        <img id="zoomImage" alt="" />
+        <img
+          id="zoomImage"
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt="Zoomed scanned answer sheet"
+        />
       </div>
       <div class="zoom-hint">Double-tap to zoom · drag to pan</div>
     </div>
@@ -1020,12 +1126,23 @@
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="confirmIndex">Index no.</label>
+          <label class="field-label" for="confirmIndex">Student ID (5 digits)</label>
           <input
             type="text"
             id="confirmIndex"
-            placeholder="Required if no name"
+            placeholder="Auto-read from bubbles or type manually"
           />
+          <div class="field-hint" id="confirmRollHint"></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="confirmCourseCode">Course code</label>
+          <input
+            type="text"
+            id="confirmCourseCode"
+            maxlength="3"
+            placeholder="e.g. A12"
+          />
+          <div class="field-hint" id="confirmCourseHint"></div>
         </div>
         <div class="field-group">
           <label class="field-label" for="confirmScore"
@@ -1118,6 +1235,7 @@
     </div>
 
     <script src="/js/layout.js"></script>
+    <script src="/js/omr-core.js"></script>
     <script src="/js/storage.js"></script>
     <script src="/js/app.js"></script>
     <script src="/js/exam.js"></script>

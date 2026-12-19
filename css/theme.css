@@ -1,51 +1,51 @@
-/* ==========================================================================
-   Theme variables and shared styles
-   ========================================================================== */
+/* hallmark v2.0.0 · scope: app · theme: PrepAcademy (brand-locked from prepschool/app/public/tokens.css) · genre: modern-minimal */
+/* critique: PrepAcademy botanical-paper & forest-green OKLCH palette applied to PrepOMR with instant focus-visible rings, overflow-x: clip, and reduced-motion fallbacks */
 
 :root {
-  /* ---- color: light ---- */
-  --bg: #f2f2f7;
-  --surface: #ffffff;
-  --surface-2: #f7f7f9;
-  --surface-raised: #ffffff;
-  --text-primary: #1c1c1e;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #a0a0a6;
-  --separator: rgba(60, 60, 67, 0.13);
-  --separator-strong: rgba(60, 60, 67, 0.29);
+  /* ---- PrepAcademy Hallmark color tokens: light ---- */
+  --bg: oklch(97.4% 0.011 132);
+  --surface: oklch(99.3% 0.005 132);
+  --surface-2: oklch(94.4% 0.016 132);
+  --surface-raised: oklch(99.3% 0.005 132);
+  --text-primary: oklch(24.5% 0.055 142);
+  --text-secondary: oklch(34% 0.048 142);
+  --text-tertiary: oklch(47% 0.032 138);
+  --separator: oklch(87% 0.020 134);
+  --separator-strong: oklch(76% 0.028 136);
 
-  --accent: #12a594;
-  --accent-strong: #0b7a70;
-  --accent-soft: rgba(18, 165, 148, 0.12);
-  --accent-contrast: #ffffff;
+  --accent: oklch(48% 0.135 132);
+  --accent-strong: oklch(39% 0.120 136);
+  --accent-soft: oklch(66% 0.165 128 / 0.14);
+  --accent-contrast: oklch(99% 0.006 132);
 
-  --sem-correct: #2fae60;
-  --sem-correct-soft: rgba(47, 174, 96, 0.14);
-  --sem-incorrect: #e5484d;
-  --sem-incorrect-soft: rgba(229, 72, 77, 0.14);
-  --sem-unanswered: #d7a216;
-  --sem-unanswered-soft: rgba(215, 162, 22, 0.16);
-  --sem-doubt: #da0000;
-  --sem-doubt-soft: rgba(232, 121, 26, 0.15);
+  --sem-correct: oklch(48% 0.135 134);
+  --sem-correct-soft: oklch(66% 0.165 128 / 0.16);
+  --sem-incorrect: oklch(50% 0.19 25);
+  --sem-incorrect-soft: oklch(50% 0.19 25 / 0.12);
+  --sem-unanswered: oklch(56% 0.14 75);
+  --sem-unanswered-soft: oklch(68% 0.14 82 / 0.18);
+  --sem-doubt: oklch(46% 0.21 25);
+  --sem-doubt-soft: oklch(56% 0.17 42 / 0.16);
 
-  --danger: #e5484d;
+  --danger: oklch(50% 0.19 25);
   --shadow-card:
-    0 1px 2px rgba(20, 20, 25, 0.04), 0 6px 16px rgba(20, 20, 25, 0.06);
-  --shadow-sheet: 0 -8px 30px rgba(20, 20, 25, 0.18);
-  --overlay-scrim: rgba(0, 0, 0, 0.42);
+    0 1px 2px oklch(24.5% 0.055 142 / 0.06),
+    0 12px 28px -14px oklch(24.5% 0.055 142 / 0.20);
+  --shadow-sheet: 0 -8px 30px oklch(24.5% 0.055 142 / 0.22);
+  --overlay-scrim: oklch(17% 0.032 142 / 0.48);
 
   /* ---- type ---- */
   --font:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto,
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
 
   /* ---- shape / spacing ---- */
-  --radius-lg: 22px;
-  --radius-md: 16px;
-  --radius-sm: 10px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
   --radius-pill: 999px;
   --gutter: 18px;
   --content-max: 480px;
@@ -57,34 +57,34 @@
 }
 
 html[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #242426;
-  --surface-raised: #262628;
-  --text-primary: #f5f5f7;
-  --text-secondary: #98989f;
-  --text-tertiary: #6c6c70;
-  --separator: rgba(255, 255, 255, 0.11);
-  --separator-strong: rgba(255, 255, 255, 0.2);
+  --bg: oklch(14% 0.025 142);
+  --surface: oklch(18.5% 0.032 142);
+  --surface-2: oklch(23% 0.036 142);
+  --surface-raised: oklch(25% 0.038 142);
+  --text-primary: oklch(96% 0.008 132);
+  --text-secondary: oklch(80% 0.020 136);
+  --text-tertiary: oklch(68% 0.018 136);
+  --separator: oklch(96% 0.008 132 / 0.12);
+  --separator-strong: oklch(96% 0.008 132 / 0.22);
 
-  --accent: #2fd3be;
-  --accent-strong: #58e6d3;
-  --accent-soft: rgba(47, 211, 190, 0.16);
-  --accent-contrast: #04211d;
+  --accent: oklch(66% 0.165 128);
+  --accent-strong: oklch(73% 0.17 128);
+  --accent-soft: oklch(66% 0.165 128 / 0.18);
+  --accent-contrast: oklch(16% 0.035 142);
 
-  --sem-correct: #3ec96e;
-  --sem-correct-soft: rgba(62, 201, 110, 0.16);
-  --sem-incorrect: #ff6369;
-  --sem-incorrect-soft: rgba(255, 99, 105, 0.16);
-  --sem-unanswered: #f0c33e;
-  --sem-unanswered-soft: rgba(240, 195, 62, 0.18);
-  --sem-doubt: #da0000;
-  --sem-doubt-soft: rgba(255, 155, 74, 0.18);
+  --sem-correct: oklch(66% 0.165 128);
+  --sem-correct-soft: oklch(66% 0.165 128 / 0.18);
+  --sem-incorrect: oklch(68% 0.18 25);
+  --sem-incorrect-soft: oklch(68% 0.18 25 / 0.16);
+  --sem-unanswered: oklch(78% 0.14 82);
+  --sem-unanswered-soft: oklch(78% 0.14 82 / 0.18);
+  --sem-doubt: oklch(65% 0.21 25);
+  --sem-doubt-soft: oklch(70% 0.16 48 / 0.18);
 
-  --danger: #ff6369;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.5);
-  --overlay-scrim: rgba(0, 0, 0, 0.6);
+  --danger: oklch(68% 0.18 25);
+  --shadow-card: 0 1px 2px oklch(0% 0 0 / 0.4), 0 8px 20px oklch(0% 0 0 / 0.45);
+  --shadow-sheet: 0 -8px 30px oklch(0% 0 0 / 0.55);
+  --overlay-scrim: oklch(0% 0 0 / 0.62);
 
   color-scheme: dark;
 }
@@ -97,6 +97,7 @@ html[data-theme="dark"] {
 html,
 body {
   height: 100%;
+  overflow-x: clip;
   overscroll-behavior-y: none;
 }
 body {
@@ -105,8 +106,8 @@ body {
   color: var(--text-primary);
   font-family: var(--font);
   transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
+    background-color 0.2s ease,
+    color 0.2s ease;
   -webkit-font-smoothing: antialiased;
 }
 button,
@@ -121,6 +122,21 @@ a {
 img {
   max-width: 100%;
   display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ---- shared primitives ---- */
@@ -147,7 +163,7 @@ img {
   transition:
     transform 0.12s ease,
     opacity 0.12s ease,
-    background-color 0.2s;
+    background-color 0.18s ease;
 }
 .btn:active {
   transform: scale(0.97);
@@ -200,6 +216,8 @@ img {
 }
 
 input[type="text"],
+input[type="url"],
+input[type="password"],
 input[type="number"],
 input[type="date"],
 select.field {

@@ -1,0 +1,9 @@
+{
+  "name": "prepomr",
+  "version": "2.0.0",
+  "private": true,
+  "description": "PrepOMR — Photocopy-proof offline OMR bubble-sheet scanner PWA",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

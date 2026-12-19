@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Legacy Answer Sheet — LazyOMR</title>
+    <title>PrepAcademy OMR Answer Sheet</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
       :root {
         --ink: #111;
         --line: #111;
-        --muted: #555;
+        --muted: #595959;
       }
       * {
         box-sizing: border-box;
@@ -27,36 +28,38 @@
         align-items: center;
         flex-wrap: wrap;
       }
-      .toolbar input {
-        font: inherit;
-        padding: 6px 8px;
-        border: 1px solid #999;
-        border-radius: 4px;
+      .toolbar-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1c1c1e;
+      }
+      .toolbar-sub {
+        font-size: 12.5px;
+        color: #59595e;
       }
       .toolbar button {
         font: inherit;
-        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 18px;
         border: none;
-        border-radius: 4px;
-        background: #1d1d1d;
+        border-radius: 6px;
+        background: #3b6e24;
         color: #fff;
         cursor: pointer;
       }
       .toolbar button:hover {
-        background: #333;
-      }
-      .toolbar label {
-        font-size: 13px;
-        color: #333;
+        background: #2d561b;
       }
       .toolbar .back-link {
         margin-left: auto;
         font-size: 13px;
-        color: #555;
+        color: #333;
         text-decoration: none;
+        font-weight: 600;
       }
       .toolbar .back-link:hover {
-        color: #111;
+        color: #000;
       }
 
       .page {
@@ -71,48 +74,62 @@
 
       .marker {
         position: absolute;
-        background: #000;
+        display: block;
+      }
+      .interim-anchor,
+      .timing-mark {
+        position: absolute;
+        display: block;
+        transform: translate(-50%, -50%);
       }
 
       .header {
         position: absolute;
-        left: 15mm;
-        right: 15mm;
         text-align: center;
       }
-      .header .institute {
-        font-size: 16pt;
-        font-weight: bold;
-        margin: 0;
+      .brand-row {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3mm;
       }
-      .header .exam {
-        font-size: 12pt;
-        margin: 2mm 0 0;
-        color: var(--muted);
+      .brand-logo {
+        height: 11.5mm;
+        width: auto;
+        display: block;
+        object-fit: contain;
+      }
+      .omr-badge {
+        font-size: 7pt;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        padding: 0.9mm 2.2mm;
+        border: 0.4mm solid var(--ink);
+        border-radius: 1mm;
+        color: var(--ink);
       }
       .header .rule {
         border: none;
-        border-top: 0.6mm solid var(--line);
-        margin-top: 3mm;
+        border-top: 0.5mm solid var(--line);
+        margin-top: 2mm;
       }
 
       .student-box {
         position: absolute;
-        left: 15mm;
-        right: 15mm;
-        border: 0.5mm solid var(--line);
+        border: 0.45mm solid var(--line);
         display: flex;
+        flex-direction: column;
       }
       .student-box .field {
         flex: 1;
         display: flex;
         align-items: flex-end;
-        padding: 2mm 3mm;
-        font-size: 10pt;
-        border-right: 0.4mm solid var(--line);
+        padding: 1.5mm 3mm;
+        font-size: 8.5pt;
+        border-bottom: 0.35mm solid #bbb;
       }
       .student-box .field:last-child {
-        border-right: none;
+        border-bottom: none;
       }
       .student-box .field span.label {
         color: var(--muted);
@@ -121,18 +138,17 @@
       }
       .student-box .field .fill-line {
         flex: 1;
-        border-bottom: 0.35mm solid #999;
-        height: 5mm;
+        border-bottom: 0.3mm solid #999;
+        height: 4mm;
       }
 
       .instr-box {
         position: absolute;
-        left: 15mm;
-        right: 15mm;
-        border: 0.4mm solid var(--line);
+        border: 0.35mm solid #aaa;
         border-radius: 1mm;
-        padding: 2mm 3mm;
-        font-size: 8pt;
+        padding: 2mm 2.5mm;
+        font-size: 7.4pt;
+        line-height: 1.38;
         color: var(--muted);
         background: #fafafa;
       }
@@ -140,21 +156,86 @@
         color: var(--ink);
       }
 
-      .q-label {
+      .roll-box {
         position: absolute;
-        font-size: 8.5pt;
-        transform: translate(0, -50%);
+        border: 0.45mm solid var(--line);
+        border-radius: 1mm;
       }
-      .bubble {
+      .roll-title {
+        font-size: 6.8pt;
+        font-weight: bold;
+        letter-spacing: 0.4px;
+        text-align: center;
+        padding-top: 1.2mm;
+        color: var(--ink);
+      }
+      .roll-writebox {
         position: absolute;
-        border: 0.35mm solid #000;
+        width: 6.2mm;
+        height: 5.2mm;
+        border: 0.35mm solid #444;
+        transform: translate(-50%, -50%);
+      }
+      .col-divider {
+        position: absolute;
+        width: 0;
+        border-left: 0.2mm solid #d0d0d0;
+      }
+      /* Bad-print optimized bubbles: thin medium-dark ring + light interior label so photocopiers don't darken empty bubbles */
+      .roll-bubble {
+        position: absolute;
+        border: 0.3mm solid #444;
         border-radius: 50%;
         transform: translate(-50%, -50%);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 6.5pt;
-        color: #333;
+        font-size: 5.6pt;
+        color: #b0b0b0;
+      }
+
+      .col-hdr {
+        position: absolute;
+        font-size: 7.5pt;
+        font-weight: 700;
+        color: #444;
+        transform: translate(0, -50%);
+      }
+      .col-hdr-opt {
+        transform: translate(-50%, -50%);
+      }
+      .row-line {
+        position: absolute;
+        height: 0;
+        border-top: 0.2mm solid #d4d4d4;
+      }
+      .row-line-major {
+        border-top: 0.35mm solid #999;
+      }
+
+      .q-label {
+        position: absolute;
+        font-size: 8.5pt;
+        font-weight: 600;
+        transform: translate(0, -50%);
+      }
+      .bubble {
+        position: absolute;
+        border: 0.3mm solid #444;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 6.2pt;
+        color: #b0b0b0;
+      }
+
+      .footer {
+        position: absolute;
+        text-align: center;
+        font-size: 7.5pt;
+        color: #595959;
       }
 
       @media print {
@@ -169,6 +250,9 @@
           box-shadow: none;
           margin: 0;
         }
+        .brand-logo {
+          filter: grayscale(100%) contrast(1.2);
+        }
         @page {
           size: A4;
           margin: 0;
@@ -178,139 +262,348 @@
   </head>
   <body>
     <div class="toolbar">
-      <label
-        >Institute name <input id="instituteInput" value="Institute name"
-      /></label>
-      <label>Exam name <input id="examInput" value="Exam name — Date" /></label>
-      <label
-        >Questions
-        <input
-          id="numQInput"
-          type="number"
-          min="1"
-          max="50"
-          value="50"
-          style="width: 60px"
-      /></label>
-      <button onclick="render()">Update</button>
-      <button onclick="window.print()">Print</button>
-      <a href="index.html" class="back-link">← Back to app</a>
+      <div>
+        <div class="toolbar-title">PrepAcademy Universal 40-Question OMR Sheet</div>
+        <div class="toolbar-sub">A4 · 5-digit Student ID · 3-char Course Code · Photocopy-safe markers</div>
+      </div>
+      <button type="button" id="printBtn">Print A4 Sheet</button>
+      <a href="/" class="back-link">← Back to app</a>
     </div>
 
     <div class="page" id="page"></div>
 
-    <script src="js/layout.js"></script>
+    <script src="/js/layout.js"></script>
     <script>
-      function mm(v) {
-        return v + "mm";
+      const mm = LayoutUtils.safeMm;
+
+      function createMarkerSvg(sizeMm, isTopLeft, cutoutRatio) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const el = document.createElementNS(svgNS, "svg");
+        el.classList.add("marker");
+        el.setAttribute("viewBox", "0 0 100 100");
+        el.setAttribute("width", mm(sizeMm));
+        el.setAttribute("height", mm(sizeMm));
+
+        const outer = document.createElementNS(svgNS, "rect");
+        outer.setAttribute("x", "0");
+        outer.setAttribute("y", "0");
+        outer.setAttribute("width", "100");
+        outer.setAttribute("height", "100");
+        outer.setAttribute("fill", "#000");
+        el.appendChild(outer);
+
+        if (isTopLeft) {
+          const innerSize = Math.round(cutoutRatio * 100);
+          const offset = (100 - innerSize) / 2;
+          const inner = document.createElementNS(svgNS, "rect");
+          inner.setAttribute("x", String(offset));
+          inner.setAttribute("y", String(offset));
+          inner.setAttribute("width", String(innerSize));
+          inner.setAttribute("height", String(innerSize));
+          inner.setAttribute("fill", "#fff");
+          el.appendChild(inner);
+        }
+        return el;
+      }
+
+      function createSolidRectSvg(className, widthMm, heightMm) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const el = document.createElementNS(svgNS, "svg");
+        el.classList.add(className);
+        el.setAttribute("viewBox", "0 0 100 100");
+        el.setAttribute("preserveAspectRatio", "none");
+        el.setAttribute("width", mm(widthMm));
+        el.setAttribute("height", mm(heightMm));
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", "0");
+        rect.setAttribute("y", "0");
+        rect.setAttribute("width", "100");
+        rect.setAttribute("height", "100");
+        rect.setAttribute("fill", "#000");
+        el.appendChild(rect);
+        return el;
       }
 
       function render() {
         const page = document.getElementById("page");
         page.innerHTML = "";
 
-        const institute = document.getElementById("instituteInput").value;
-        const exam = document.getElementById("examInput").value;
-        const numQ = Math.max(
-          1,
-          Math.min(
-            50,
-            parseInt(document.getElementById("numQInput").value) || 50,
-          ),
-        );
-
         const L = LayoutUtils.LAYOUT_MM;
+        const numQ = L.grid.numQuestions; // Fixed 40 questions for PrepAcademy
 
-        // --- Corner markers ---
-        const corners = [
-          { top: L.marker.inset, left: L.marker.inset },
-          { top: L.marker.inset, right: L.marker.inset },
-          { bottom: L.marker.inset, right: L.marker.inset },
-          { bottom: L.marker.inset, left: L.marker.inset },
-        ];
-        corners.forEach((c) => {
-          const el = document.createElement("div");
-          el.className = "marker";
-          el.style.width = mm(L.marker.size);
-          el.style.height = mm(L.marker.size);
+        // 1. Corner markers (18 mm, TL has white inner orientation square)
+        [
+          { top: L.marker.inset, left: L.marker.inset, isTL: true },
+          { top: L.marker.inset, right: L.marker.inset, isTL: false },
+          { bottom: L.marker.inset, right: L.marker.inset, isTL: false },
+          { bottom: L.marker.inset, left: L.marker.inset, isTL: false },
+        ].forEach((c) => {
+          const el = createMarkerSvg(
+            L.marker.size,
+            c.isTL,
+            L.marker.orientationCutoutRatio,
+          );
           ["top", "left", "right", "bottom"].forEach((k) => {
             if (c[k] !== undefined) el.style[k] = mm(c[k]);
           });
           page.appendChild(el);
         });
 
-        // --- Header ---
+        // 2. Official PrepAcademy Branded Header
         const header = document.createElement("div");
         header.className = "header";
         header.style.top = mm(L.header.top);
-        header.innerHTML = `
-    <p class="institute">${institute}</p>
-    <p class="exam">${exam}</p>
-    <hr class="rule">
-  `;
+        header.style.left = mm(L.header.left);
+        header.style.right = mm(L.header.right);
+
+        const brandRow = document.createElement("div");
+        brandRow.className = "brand-row";
+        const logoImg = document.createElement("img");
+        logoImg.className = "brand-logo";
+        logoImg.src = "/icons/prepacademy-logo.png";
+        logoImg.alt = "PrepAcademy";
+        const badgeEl = document.createElement("span");
+        badgeEl.className = "omr-badge";
+        badgeEl.textContent = "OMR ANSWER SHEET";
+        brandRow.appendChild(logoImg);
+        brandRow.appendChild(badgeEl);
+
+        const hrEl = document.createElement("hr");
+        hrEl.className = "rule";
+        header.appendChild(brandRow);
+        header.appendChild(hrEl);
         page.appendChild(header);
 
-        // --- Student info box ---
+        // 3. Student info box
         const box = document.createElement("div");
         box.className = "student-box";
         box.style.top = mm(L.studentInfo.top);
+        box.style.left = mm(L.studentInfo.left);
+        box.style.width = mm(L.studentInfo.width);
         box.style.height = mm(L.studentInfo.height);
-        box.innerHTML = `
-    <div class="field" style="flex: 2"><span class="label">Name</span><span class="fill-line"></span></div>
-    <div class="field" style="flex: 1"><span class="label">Index no.</span><span class="fill-line"></span></div>
-  `;
+        ["Name", "Batch / Sec", "Signature"].forEach((labelText) => {
+          const field = document.createElement("div");
+          field.className = "field";
+          const lbl = document.createElement("span");
+          lbl.className = "label";
+          lbl.textContent = labelText;
+          const line = document.createElement("span");
+          line.className = "fill-line";
+          field.appendChild(lbl);
+          field.appendChild(line);
+          box.appendChild(field);
+        });
         page.appendChild(box);
 
-        // --- Instructions box (single consolidated block, between student info and grid) ---
+        // 4. Instructions box
         const instr = document.createElement("div");
         instr.className = "instr-box";
-        instr.style.top = mm(L.studentInfo.top + L.studentInfo.height + 3);
-        instr.innerHTML = `<b>Instructions:</b> Use a dark pen or pencil. Shade each bubble fully for exactly one answer per question. Keep this sheet flat and unfolded when photographing it for scanning.`;
+        instr.style.top = mm(L.noteBox.top);
+        instr.style.left = mm(L.noteBox.left);
+        instr.style.width = mm(L.noteBox.width);
+        instr.style.height = mm(L.noteBox.height);
+        const bold = document.createElement("b");
+        bold.textContent = "Marking Guide: ";
+        instr.appendChild(bold);
+        instr.appendChild(
+          document.createTextNode(
+            "Fill circle darkly (●) with dark pen or 2B pencil. Avoid ✗ ✓ ◐ or overwriting. Keep sheet flat.",
+          ),
+        );
         page.appendChild(instr);
 
-        // --- Bubble grid (respecting numQ) ---
-        const bubbles = LayoutUtils.getBubbleGrid().filter(
-          (b) => b.question <= numQ,
-        );
+        // 5a. 5-digit Student ID grid
+        const rg = L.rollGrid;
+        const rollBox = document.createElement("div");
+        rollBox.className = "roll-box";
+        rollBox.style.left = mm(rg.boxLeft);
+        rollBox.style.top = mm(rg.boxTop);
+        rollBox.style.width = mm(rg.boxWidth);
+        rollBox.style.height = mm(rg.boxHeight);
+        const rollTitle = document.createElement("div");
+        rollTitle.className = "roll-title";
+        rollTitle.textContent = "STUDENT ID (5 DIGITS)";
+        rollBox.appendChild(rollTitle);
+        page.appendChild(rollBox);
+
+        for (let col = 0; col < rg.digits; col++) {
+          const cx = rg.firstColX + col * rg.colGap;
+          const wBox = document.createElement("div");
+          wBox.className = "roll-writebox";
+          wBox.style.left = mm(cx);
+          wBox.style.top = mm(rg.boxTop + 7.5);
+          page.appendChild(wBox);
+          if (col > 0) {
+            const vLine = document.createElement("div");
+            vLine.className = "col-divider";
+            vLine.style.left = mm(cx - rg.colGap / 2);
+            vLine.style.top = mm(rg.firstRowY - 2.5);
+            vLine.style.height = mm(9 * rg.rowGap + 5);
+            page.appendChild(vLine);
+          }
+        }
+
+        LayoutUtils.getRollGrid().forEach((b) => {
+          const dot = document.createElement("div");
+          dot.className = "roll-bubble";
+          dot.style.width = mm(rg.bubbleDiameter);
+          dot.style.height = mm(rg.bubbleDiameter);
+          dot.style.left = mm(b.xMm);
+          dot.style.top = mm(b.yMm);
+          dot.textContent = b.digit;
+          page.appendChild(dot);
+        });
+
+        // 5a-2. 3-char Course Code grid (A/B/C + 0..9 + 0..9)
+        const cg = L.courseGrid;
+        const courseBox = document.createElement("div");
+        courseBox.className = "roll-box";
+        courseBox.style.left = mm(cg.boxLeft);
+        courseBox.style.top = mm(cg.boxTop);
+        courseBox.style.width = mm(cg.boxWidth);
+        courseBox.style.height = mm(cg.boxHeight);
+        const courseTitle = document.createElement("div");
+        courseTitle.className = "roll-title";
+        courseTitle.textContent = "COURSE CODE";
+        courseBox.appendChild(courseTitle);
+        page.appendChild(courseBox);
+
+        for (let col = 0; col < cg.columns.length; col++) {
+          const cx = cg.firstColX + col * cg.colGap;
+          const wBox = document.createElement("div");
+          wBox.className = "roll-writebox";
+          wBox.style.left = mm(cx);
+          wBox.style.top = mm(cg.boxTop + 7.5);
+          page.appendChild(wBox);
+          if (col > 0) {
+            const vLine = document.createElement("div");
+            vLine.className = "col-divider";
+            vLine.style.left = mm(cx - cg.colGap / 2);
+            vLine.style.top = mm(cg.firstRowY - 2.5);
+            vLine.style.height = mm(9 * cg.rowGap + 5);
+            page.appendChild(vLine);
+          }
+        }
+
+        LayoutUtils.getCourseCodeGrid().forEach((b) => {
+          const dot = document.createElement("div");
+          dot.className = "roll-bubble";
+          dot.style.width = mm(cg.bubbleDiameter);
+          dot.style.height = mm(cg.bubbleDiameter);
+          dot.style.left = mm(b.xMm);
+          dot.style.top = mm(b.yMm);
+          dot.textContent = b.value;
+          page.appendChild(dot);
+        });
+
+        // 5b. 5 Interim Calibration Anchors (mid-edges + center spine)
+        LayoutUtils.getInterimAnchors().forEach((a) => {
+          const el = createSolidRectSvg(
+            "interim-anchor",
+            L.interimAnchor.size,
+            L.interimAnchor.size,
+          );
+          el.style.left = mm(a.xMm);
+          el.style.top = mm(a.yMm);
+          page.appendChild(el);
+        });
+
+        // 5c. 40 Per-Row Scantron Timing Bars (20 left + 20 right)
+        LayoutUtils.getTimingMarks().forEach((tm) => {
+          const el = createSolidRectSvg(
+            "timing-mark",
+            L.timingMark.width,
+            L.timingMark.height,
+          );
+          el.style.left = mm(tm.xMm);
+          el.style.top = mm(tm.yMm);
+          page.appendChild(el);
+        });
+
+        // 6. Fixed 40-Question Bubble Grid (2 columns x 20 rows + guide lines)
+        const g = L.grid;
+        const rowsPerCol = Math.ceil(g.numQuestions / g.columns);
+        const colWidth =
+          (L.page.width - 2 * g.sideMargin - (g.columns - 1) * g.colGap) /
+          g.columns;
+
+        for (let c = 0; c < g.columns; c++) {
+          const colLeft = g.sideMargin + c * (colWidth + g.colGap);
+          const qHdr = document.createElement("div");
+          qHdr.className = "col-hdr";
+          qHdr.style.left = mm(colLeft);
+          qHdr.style.top = mm(g.headerY);
+          qHdr.textContent = "Q#";
+          page.appendChild(qHdr);
+          g.optionLabels.forEach((opt, oi) => {
+            const oHdr = document.createElement("div");
+            oHdr.className = "col-hdr col-hdr-opt";
+            oHdr.style.left = mm(
+              colLeft + g.questionLabelWidth + oi * g.bubbleGap,
+            );
+            oHdr.style.top = mm(g.headerY);
+            oHdr.textContent = opt;
+            page.appendChild(oHdr);
+          });
+        }
+
+        const bubbles = LayoutUtils.getBubbleGrid();
         const seenQLabel = new Set();
         bubbles.forEach((b) => {
           if (!seenQLabel.has(b.question)) {
             seenQLabel.add(b.question);
+            const col = Math.floor((b.question - 1) / rowsPerCol);
+            const rowInCol = (b.question - 1) % rowsPerCol;
+            const colLeft = g.sideMargin + col * (colWidth + g.colGap);
+            const rowEndX =
+              colLeft +
+              g.questionLabelWidth +
+              (g.optionsPerQuestion - 1) * g.bubbleGap +
+              g.bubbleDiameter / 2 +
+              2;
+
+            if (rowInCol < rowsPerCol - 1) {
+              const line = document.createElement("div");
+              line.className =
+                b.question % 5 === 0 ? "row-line row-line-major" : "row-line";
+              line.style.left = mm(colLeft - 1.5);
+              line.style.width = mm(rowEndX - (colLeft - 1.5));
+              line.style.top = mm(b.yMm + g.rowHeight / 2);
+              page.appendChild(line);
+            }
+
             const lbl = document.createElement("div");
             lbl.className = "q-label";
-            lbl.style.left = mm(b.xMm - L.grid.questionLabelWidth);
+            lbl.style.left = mm(b.xMm - g.questionLabelWidth);
             lbl.style.top = mm(b.yMm);
             lbl.textContent = b.question + ".";
             page.appendChild(lbl);
           }
           const dot = document.createElement("div");
           dot.className = "bubble";
-          dot.style.width = mm(L.grid.bubbleDiameter);
-          dot.style.height = mm(L.grid.bubbleDiameter);
+          dot.style.width = mm(g.bubbleDiameter);
+          dot.style.height = mm(g.bubbleDiameter);
           dot.style.left = mm(b.xMm);
           dot.style.top = mm(b.yMm);
           dot.textContent = b.option;
           page.appendChild(dot);
         });
+
+        // 7. Footer
+        const footer = document.createElement("div");
+        footer.className = "footer";
+        footer.style.top = mm(L.footer.top);
+        footer.style.left = mm(L.footer.left);
+        footer.style.right = mm(L.footer.right);
+        footer.textContent =
+          "PrepAcademy · Official 40-Question OMR Sheet · Keep flat & do not fold across corner markers";
+        page.appendChild(footer);
       }
 
-      function prefillFromQuery() {
-        const params = new URLSearchParams(location.search);
-        const institute = params.get("institute");
-        const examTitle = params.get("examTitle");
-        const examDate = params.get("examDate");
-        const numQ = params.get("numQ");
-        if (institute)
-          document.getElementById("instituteInput").value = institute;
-        if (examTitle) {
-          document.getElementById("examInput").value = examDate
-            ? `${examTitle} — ${examDate}`
-            : examTitle;
-        }
-        if (numQ) document.getElementById("numQInput").value = numQ;
-      }
+      document
+        .getElementById("printBtn")
+        .addEventListener("click", () => window.print());
 
-      prefillFromQuery();
       render();
     </script>
   </body>

@@ -1,6 +1,6 @@
 {
-  "name": "LazyOMR",
-  "short_name": "LazyOMR",
+  "name": "PrepAcademy OMR",
+  "short_name": "PrepAcademy OMR",
   "description": "Scan bubble sheets with your phone camera. Score MCQ exams offline, store marks, and generate marking grids. Open-source, privacy-first PWA - no internet needed.",
   "start_url": "/?utm_source=pwa",
   "scope": "/",
@@ -8,8 +8,8 @@
   "id": "/?utm_source=pwa",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F2F7",
-  "theme_color": "#12A594",
+  "background_color": "#F6F8F4",
+  "theme_color": "#3B6E24",
   "icons": [
     {
       "src": "/icons/icon-192.png",
